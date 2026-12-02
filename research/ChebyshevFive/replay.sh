@@ -16,6 +16,10 @@ git -C "$catalog" show "$revision:statements/mse-2615963.lean" > "$scratch/OMASt
 git -C "$catalog" show "$revision:reductions/mse-2615963.R3.lean" > "$scratch/OMAReductions/R_mse_2615963_R3.lean"
 git -C "$catalog" show "$revision:proofs/mse-2615963.R3.H1.lean" > "$scratch/FieldTrace.lean"
 cp "$src/"*.lean "$scratch/"
+mkdir -p "$scratch/cases"
+python3 "$src/certify_cases.py" "$scratch/cases" --through 37 > "$scratch/cases.txt"
+cmp "$src/CertifiedResidues.lean" "$scratch/cases/CertifiedResidues.lean"
+cp "$scratch/cases/"*.lean "$scratch/"
 cd "$fc"
 export ELAN_TOOLCHAIN
 ELAN_TOOLCHAIN=$(cat lean-toolchain)
@@ -23,12 +27,15 @@ lake env bash -c '
   set -euo pipefail
   cd "$1"
   export LEAN_PATH="$1:$LEAN_PATH"
-  for module in OMAStatements/S_mse_2615963 OMAReductions/R_mse_2615963_R3 FieldTrace Completion PairDivisors FiveSmall LocalFive Original CommonDivisor; do
+  for module in OMAStatements/S_mse_2615963 OMAReductions/R_mse_2615963_R3 FieldTrace Completion PairDivisors FiveSmall LocalFive Original ResiduePairs ResidueFive SignBlocks CommonDivisor; do
     lean -j1 -o "$module.olean" "$module.lean"
   done
   for file in Checked*.lean; do
     lean -j1 -M16000 -o "${file%.lean}.olean" "$file"
   done
   lean -j1 -o Certificate.olean Certificate.lean
+  while IFS= read -r module; do
+    lean -j1 -M10500 -o "$module.olean" "$module.lean"
+  done < cases.txt
   lean -j1 Audit.lean
 ' _ "$scratch"

@@ -7,7 +7,7 @@ def signs : List ℤ := [1,-1]
 def block (lo hi : ℕ) (f : ℕ → Bool) : Bool :=
   (List.range' (lo+1) (hi-lo)).all f
 
-private theorem in_block {lo hi x : ℕ} {f : ℕ → Bool} (h : block lo hi f)
+theorem in_block {lo hi x : ℕ} {f : ℕ → Bool} (h : block lo hi f)
     (hx : lo<x) (up : x≤hi) : f x := by
   apply List.all_eq_true.mp h x
   exact List.mem_range'_1.mpr ⟨by omega,by omega⟩
@@ -46,15 +46,14 @@ private theorem abs_sign {x : ℤ} (h : x∈signs) : |x|=1 := by
   simp [signs] at h
   rcases h with rfl|rfl <;> decide
 
-theorem checkFive_sound {p s t u v : ℕ} {a b c d e : ℤ} (cert : checkFive p)
-    (hp : 2≤p) (hs : s.Prime) (ht : t.Prime)
+/-- Bounds on the second, third and fourth factors, shared by the direct
+and residue-class checks. -/
+theorem prefix_limits {p s t u v : ℕ} {a b c d e : ℤ} (hp : 2≤p)
     (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v)
     (ha : a∈signs) (hb : b∈signs) (hc : c∈signs) (hd : d∈signs) (he : e∈signs)
     (eq : S [(p,a),(s,b),(t,c),(u,d),(v,e)]=1) :
-    ¬((p:ℤ)-a ∣ (p:ℤ)*s*t*u*v-1 ∧ (s:ℤ)-b ∣ (p:ℤ)*s*t*u*v-1 ∧
-      (t:ℤ)-c ∣ (p:ℤ)*s*t*u*v-1 ∧ (u:ℤ)-d ∣ (p:ℤ)*s*t*u*v-1 ∧
-      (v:ℤ)-e ∣ (p:ℤ)*s*t*u*v-1) := by
-  intro localTests
+    s≤4*p+1 ∧ (a*s+b*p).natAbs*t≤3*p*s+1 ∧
+    (a*s*t+b*p*t+c*p*s).natAbs*u≤2*p*s*t+1 := by
   have a1 := abs_sign ha
   have b1 := abs_sign hb
   have c1 := abs_sign hc
@@ -87,9 +86,6 @@ theorem checkFive_sound {p s t u v : ℕ} {a b c d e : ℤ} (cert : checkFive p)
   simp [S,P,a1] at Z1
   simp [S,P] at Z2 Z3
   have smax : s ≤ 4*p+1 := by omega
-  have atS := in_block (List.all_eq_true.mp cert _ ha) hps smax
-  have atT := List.all_eq_true.mp (show signs.all (checkT p s a) by simpa [hs] using atS) _ hb
-  simp only [checkT,Bool.and_eq_true,decide_eq_true_eq] at atT
   let A2 : ℤ := a*s+b*p
   have tlim : A2.natAbs*t ≤ 3*p*s+1 := by
     rw [← Nat.cast_le (α := ℤ)]
@@ -97,9 +93,6 @@ theorem checkFive_sound {p s t u v : ℕ} {a b c d e : ℤ} (cert : checkFive p)
     dsimp [A2]
     rw [mul_comm b (p:ℤ),mul_assoc (3:ℤ) (p:ℤ) (s:ℤ)]
     exact Z2
-  have atV := in_block atT.2 hst ((Nat.le_div_iff_mul_le atT.1).mpr (by simpa [Nat.mul_comm] using tlim))
-  have ok3 := List.all_eq_true.mp (show signs.all (checkU p s t a b) by simpa [ht] using atV) _ hc
-  simp only [checkU,Bool.and_eq_true,decide_eq_true_eq] at ok3
   let A3 : ℤ := a*s*t+b*p*t+c*p*s
   have ulim : A3.natAbs*u ≤ 2*p*s*t+1 := by
     rw [← Nat.cast_le (α := ℤ)]
@@ -108,6 +101,25 @@ theorem checkFive_sound {p s t u v : ℕ} {a b c d e : ℤ} (cert : checkFive p)
     rw [show a*(s:ℤ)*t+b*p*t+c*p*s = a*(s*t)+(p:ℤ)*(b*t+s*c) by ring,
       show (2:ℤ)*p*s*t+1 = 2*(p*(s*t))+1 by ring]
     exact Z3
+  exact ⟨smax,tlim,ulim⟩
+
+theorem checkFive_sound {p s t u v : ℕ} {a b c d e : ℤ} (cert : checkFive p)
+    (hp : 2≤p) (hs : s.Prime) (ht : t.Prime)
+    (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v)
+    (ha : a∈signs) (hb : b∈signs) (hc : c∈signs) (hd : d∈signs) (he : e∈signs)
+    (eq : S [(p,a),(s,b),(t,c),(u,d),(v,e)]=1) :
+    ¬((p:ℤ)-a ∣ (p:ℤ)*s*t*u*v-1 ∧ (s:ℤ)-b ∣ (p:ℤ)*s*t*u*v-1 ∧
+      (t:ℤ)-c ∣ (p:ℤ)*s*t*u*v-1 ∧ (u:ℤ)-d ∣ (p:ℤ)*s*t*u*v-1 ∧
+      (v:ℤ)-e ∣ (p:ℤ)*s*t*u*v-1) := by
+  intro localTests
+  obtain ⟨smax,tlim,ulim⟩ := prefix_limits hp hps hst htu huv ha hb hc hd he eq
+  have atS := in_block (List.all_eq_true.mp cert _ ha) hps smax
+  have atT := List.all_eq_true.mp (show signs.all (checkT p s a) by simpa [hs] using atS) _ hb
+  simp only [checkT,Bool.and_eq_true,decide_eq_true_eq] at atT
+  have atV := in_block atT.2 hst ((Nat.le_div_iff_mul_le atT.1).mpr (by simpa [Nat.mul_comm] using tlim))
+  have ok3 := List.all_eq_true.mp (show signs.all (checkU p s t a b) by simpa [ht] using atV) _ hc
+  simp only [checkU,Bool.and_eq_true,decide_eq_true_eq] at ok3
+  let A3 : ℤ := a*s*t+b*p*t+c*p*s
   have ok4 := in_block ok3.2 htu ((Nat.le_div_iff_mul_le ok3.1).mpr (by simpa [Nat.mul_comm] using ulim))
   have fin := List.all_eq_true.mp (List.all_eq_true.mp ok4 _ hd) _ he
   let N : ℤ := (p:ℤ)*s*t
