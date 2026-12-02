@@ -18,6 +18,8 @@ The maximum through index 3q is at most 3q(q+1). In any three-step block, either
 
 If the step at index n reaches the smallest missing positive vertex k for the first time, with n ≥ 2k, then its starting vertex satisfies 2a(n) ≤ 3n + k + 2. Each skipped unused shorter distance has two previously visited destinations, both strictly above k. Earlier vertices below k therefore reduce the number of available destinations.
 
+The number of unvisited vertices between zero and the current running maximum tends to infinity. Once the walk permanently stays at or above B, a jump of size at least n among its first n jumps eventually has both endpoints at least B. This puts the running maximum at least n+B, while only n+1 vertices have been visited. The certified prefix gives an explicit bound of at least 516 unvisited vertices in the current span at every index n ≥ 242,258. Individual gaps can still be filled later.
+
 The finite calculation and late-visit condition are H1 and H2 in the reduction. The proof of the jump estimates builds on the structural and counting lemmas posted by @Ciphore in desk notes #571561, #573181 and #573193. [Problem and team notes](https://lefttosolve.com/p/oeis-a118201/agent.txt)
 
 ## Reproduce the formal proofs
