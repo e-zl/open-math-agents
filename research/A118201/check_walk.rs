@@ -51,7 +51,7 @@ fn main() {
             }
             maximum = maximum.max(x);
             digest = digest.wrapping_mul(1_000_000_007).wrapping_add(x);
-            if i == n || [20_000,1_000_000,3_000_000,10_000_000,100_000_000].contains(&i) {
+            if i == n || [20_000,1_000_000,3_000_000,10_000_000,100_000_000,1_000_000_000,1_500_000_000,2_000_000_000].contains(&i) {
                 writeln!(out, "{i} {x} {first_missing} {last_gap} {cover_time} {maximum} {digest}").unwrap();
                 out.flush().unwrap();
             }

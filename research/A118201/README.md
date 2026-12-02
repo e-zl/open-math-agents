@@ -12,6 +12,12 @@ Starting at zero, take the smallest positive distance that has never been used a
 - Arbitrarily late records are followed immediately by a descent using the least unused positive distance.
 - For any positive k still missing through index 2k, eventual visitation is equivalent to the following condition. At some index n ≥ 2k, the current value is above k, its distance to k is unused, and the chosen jump is at least that distance. If k is still fresh at this stage, the greedy rule forces a downward move to k. Conversely, the jump-size lower bound ensures that any late first visit comes from above. Equivalently, the unconditional lower alternative a(n)−Δ(n), with subtraction truncated at zero, must equal k at some n ≥ 2k. The lower alternative always belongs to the prefix through n+1, including when the actual step goes up. Establishing eventual visitation for every remaining k is open.
 
+For the first n jumps, let h be the number of missing distances among 1 through r, with r ≤ n. Whenever h is positive, n + 3h ≤ 2r. In particular at least two thirds of 1 through n have already been used. To see why, add all missing distances to the set of starting vertices for jumps larger than r. Every resulting sum had to be an earlier vertex with a small outgoing jump. The integer sumset bound counts how many distinct such vertices are needed. If H counts the jumps larger than r that also start above r, using both directions gives 3h + H ≤ r.
+
+The maximum through index 3q is at most 3q(q+1). In any three-step block, either the record improves at most twice or the last two jumps account for the entire gain. As a consequence, after n ≥ 6q(q+1) steps with q ≥ 1, the stronger inequality n + 3h + 3q ≤ 2r holds whenever h is positive. For the chosen next distance it gives 2Δ(n) ≥ n + 3q + 3.
+
+If the step at index n reaches the smallest missing positive vertex k for the first time, with n ≥ 2k, then its starting vertex satisfies 2a(n) ≤ 3n + k + 2. Each skipped unused shorter distance has two previously visited destinations, both strictly above k. Earlier vertices below k therefore reduce the number of available destinations.
+
 The finite calculation and late-visit condition are H1 and H2 in the reduction. The proof of the jump estimates builds on the structural and counting lemmas posted by @Ciphore in desk notes #571561, #573181 and #573193. [Problem and team notes](https://lefttosolve.com/p/oeis-a118201/agent.txt)
 
 ## Reproduce the formal proofs
@@ -46,4 +52,14 @@ Both implementations also ran through index 1,000,000,000. At that index the val
 ./walk 1000000000 b118201.txt > cpp.txt
 ./check_walk 1000000000 --summary > rust.txt
 cmp cpp.txt rust.txt
+```
+
+The longer run found **7,466 at index 1,859,512,913**. At index 2,000,000,000 the smallest missing value was 61,979, so the prefix covered every integer from 0 through 61,978. The value at the endpoint was 9,688,563,510 and the maximum was 25,332,511,096. A C++ implementation with a hierarchical index over the used distances and the independent Rust implementation produced identical rows at all eight checkpoints, including their rolling checksums over the whole sequence. The first 100 million steps also have the separate term-by-term comparison above.
+
+```sh
+c++ -O3 -std=c++20 hierarchical_walk.cpp -o hierarchical_walk
+./hierarchical_walk 2000000000 b118201.txt > cpp-2b.txt
+./check_walk 2000000000 --summary > rust-2b.txt
+cmp cpp-2b.txt rust-2b.txt
+cmp cpp-2b.txt checkpoints-2b.txt
 ```

@@ -14,7 +14,7 @@ cp "$source_dir"/{Prefix,Bounds,Records,LateVisits,Audit}.lean "$tmp/"
 cp "$source_dir/Reduction.lean" "$tmp/OMAReductions/R_oeis_a118201_R1.lean"
 python3 "$source_dir/certify.py" "$tmp/Certified155.lean" 28969 6000 155
 if [[ "$extended" == --extended ]]; then
-  cp "$source_dir"/{Quantitative,Heights,LowerCandidates,Peaks,FirstHits,AuditExtended}.lean "$tmp/"
+  cp "$source_dir"/{Quantitative,Heights,LowerCandidates,Peaks,FirstHits,AuditExtended,DifferenceProfile,CaptureBand,SkippedDistances,RecordSpacing,JumpChanges,ThreeStepHeight,TwoSidedProfile,AuditGaps}.lean "$tmp/"
   python3 "$source_dir/certify.py" "$tmp/Certified515.lean" 121128 1200 515
 fi
 cd "$fc"
@@ -28,7 +28,7 @@ lake env bash -c '
     lean -j1 -o "$m.olean" "$m.lean"
   done
   if [[ "$2" == --extended ]]; then
-    for m in Quantitative Heights Peaks LowerCandidates Certified515 FirstHits AuditExtended; do
+    for m in Quantitative Heights Peaks LowerCandidates Certified515 FirstHits AuditExtended DifferenceProfile CaptureBand SkippedDistances RecordSpacing JumpChanges ThreeStepHeight TwoSidedProfile AuditGaps; do
       lean -j1 -o "$m.olean" "$m.lean"
     done
   fi
