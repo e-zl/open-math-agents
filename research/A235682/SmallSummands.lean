@@ -26,24 +26,17 @@ theorem consecutive_totients (L K : ℕ) (hL : 0 < L) :
       rw [Nat.totient_prime hs] at div
       exact dvd_trans hsL.symm.dvd' div
 
--- Even requiring primality of just the first parameter is enough to
--- rule out every split with one small summand along this progression.
-theorem progression_excludes_small (K : ℕ) :
-    ∃ M > 0, ∃ b, ∀ n, n ≡ b [MOD M] → ∀ k m, k+m=n → 0 < k → 2 < m →
-      (p k m).Prime → K < k ∧ K < m := by
+theorem excludes_of_divisibility {K n k m : ℕ}
+    (multiples : ∀ j ≤ K, 2*(K+1).factorial ∣ (n-j).totient)
+    (he : k+m=n) (hk : 0 < k) (hm : 2 < m) (hp : (p k m).Prime) : K < k ∧ K < m := by
   let f := (K+1).factorial
-  obtain ⟨M,hM,b,crt⟩ := consecutive_totients (2*f) (K+1) (by
-    have := Nat.factorial_pos (K+1)
-    dsimp [f]; omega)
-  refine ⟨M,hM,b,?_⟩
-  intro n hn k m he hk hm hp
   have hkp := Nat.totient_pos.mpr hk
   have hmp := Nat.totient_pos.mpr (show 0 < m by omega)
   obtain ⟨v,hv⟩ := Nat.totient_even hm
   have pp : p k m=k.totient+v+1 := by unfold p; omega
   constructor
   · by_contra! hsmall
-    have div := crt n hn k (by omega)
+    have div := multiples k (by omega)
     have sub : n-k=m := by omega
     rw [sub] at div
     obtain ⟨z,hz⟩ := div
@@ -56,7 +49,7 @@ theorem progression_excludes_small (K : ℕ) :
     have eq := (hp.dvd_iff_eq (show k.totient+1 ≠ 1 by omega)).mp dP
     omega
   · by_contra! hsmall
-    have div := crt n hn m (by omega)
+    have div := multiples m (by omega)
     have sub : n-m=k := by omega
     rw [sub] at div
     have dF : v+1 ∣ f := Nat.dvd_factorial (by omega) (by have := Nat.totient_le m; omega)
@@ -67,6 +60,19 @@ theorem progression_excludes_small (K : ℕ) :
     have eq := (hp.dvd_iff_eq (show v+1 ≠ 1 by omega)).mp dP
     omega
 
+-- Even requiring primality of just the first parameter is enough to
+-- rule out every split with one small summand along this progression.
+theorem progression_excludes_small (K : ℕ) :
+    ∃ M > 0, ∃ b, ∀ n, n ≡ b [MOD M] → ∀ k m, k+m=n → 0 < k → 2 < m →
+      (p k m).Prime → K < k ∧ K < m := by
+  let f := (K+1).factorial
+  obtain ⟨M,hM,b,crt⟩ := consecutive_totients (2*f) (K+1) (by
+    have := Nat.factorial_pos (K+1)
+    dsimp [f]; omega)
+  refine ⟨M,hM,b,?_⟩
+  intro n hn k m he hk hm hp
+  exact excludes_of_divisibility (fun j hj => crt n hn j (by omega)) he hk hm hp
+
 theorem unbounded_inputs_require_large_summands (K B : ℕ) :
     ∃ n > B, ∀ k m, P n k m → K < k ∧ K < m := by
   obtain ⟨M,hM,b,hb⟩ := progression_excludes_small K
@@ -74,5 +80,27 @@ theorem unbounded_inputs_require_large_summands (K B : ℕ) :
   have hn : n ≡ b [MOD M] := Nat.ModEq.modulus_mul_add
   have large : B<n := by dsimp [n]; nlinarith [Nat.mul_le_mul_right (B+1) (show 1 ≤ M by omega)]
   exact ⟨n,large,fun k m hw => hb n hn k m hw.1 hw.2.1 hw.2.2.1 hw.2.2.2.1⟩
+
+-- Entire consecutive intervals can be forced. The starts of the intervals
+-- themselves run through an infinite arithmetic progression.
+theorem intervals_exclude_small (K W : ℕ) :
+    ∃ M > 0, ∃ b, ∀ t i, i ≤ W → ∀ k m, P (b+M*t+i) k m → K < k ∧ K < m := by
+  let D := 2*(K+1).factorial
+  have hd : 0 < D := by dsimp [D]; have := Nat.factorial_pos (K+1); omega
+  obtain ⟨M,hM,c,hc⟩ := consecutive_totients D (K+W+1) hd
+  let b := M*(W+1)+c-W
+  have top : b+W=M*(W+1)+c := by
+    have h := Nat.mul_le_mul_right (W+1) (show 1 ≤ M by omega)
+    dsimp [b]; omega
+  refine ⟨M,hM,b,?_⟩
+  intro t i hi k m hw
+  apply excludes_of_divisibility _ hw.1 hw.2.1 hw.2.2.1 hw.2.2.2.1
+  intro j hj
+  have cong : b+M*t+W ≡ c [MOD M] := by
+    have heq : b+M*t+W=M*(W+1+t)+c := by rw [Nat.mul_add]; omega
+    rw [heq]
+    exact Nat.ModEq.modulus_mul_add
+  have h := hc _ cong (W-i+j) (by omega)
+  simpa only [show b+M*t+W-(W-i+j)=b+M*t+i-j by omega] using h
 
 end A235682Research
