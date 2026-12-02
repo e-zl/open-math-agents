@@ -27,14 +27,16 @@ private lemma factor_local {n x C : ℕ} (hn : 1<n) (hodd : Odd n) (test : Pass 
     · simpa using plus.mpr h.1
     · simpa [sub_eq_add_neg] using fun v => h.2.1 (minus.mp v)
 
-theorem no_five {p s t u v : ℕ} (checked : checkFive p)
+/-- The prime-field evaluation gives a consistent local sign at each of
+the five distinct factors of any passing product. -/
+theorem signs_of_pass {p s t u v : ℕ}
     (hp : p.Prime) (hs : s.Prime) (ht : t.Prime) (hu : u.Prime) (hv : v.Prime) (hmin : 5≤p)
-    (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v) : ¬ Pass (p*s*t*u*v) := by
-  intro test
+    (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v) (test : Pass (p*s*t*u*v)) :
+    ∃ a b c d e : ℤ, Local p ((s:ℤ)*t*u*v) a ∧ Local s ((p:ℤ)*t*u*v) b ∧
+      Local t ((p:ℤ)*s*u*v) c ∧ Local u ((p:ℤ)*s*t*v) d ∧ Local v ((p:ℤ)*s*t*u) e := by
   let n := p*s*t*u*v
   have nn : 1<n := by
     dsimp [n]
-    have A := hp.one_lt
     exact Nat.one_lt_mul_iff.mpr ⟨by positivity [hp.pos, hs.pos, ht.pos, hu.pos], hv.pos, Or.inr hv.one_lt⟩
   have odd : Odd n := ((((hp.odd_of_ne_two (by omega)).mul (hs.odd_of_ne_two (by omega))).mul
     (ht.odd_of_ne_two (by omega))).mul (hu.odd_of_ne_two (by omega))).mul (hv.odd_of_ne_two (by omega))
@@ -44,6 +46,13 @@ theorem no_five {p s t u v : ℕ} (checked : checkFive p)
   obtain ⟨d,hd⟩ := factor_local nn odd test hu (C := p*s*t*v) (by dsimp [n]; ring)
   obtain ⟨e,he⟩ := factor_local nn odd test hv (C := p*s*t*u) (by dsimp [n]; ring)
   push_cast at ha hb hc hd he
+  exact ⟨a,b,c,d,e,ha,hb,hc,hd,he⟩
+
+theorem no_five {p s t u v : ℕ} (checked : checkFive p)
+    (hp : p.Prime) (hs : s.Prime) (ht : t.Prime) (hu : u.Prime) (hv : v.Prime) (hmin : 5≤p)
+    (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v) : ¬ Pass (p*s*t*u*v) := by
+  intro test
+  obtain ⟨a,b,c,d,e,ha,hb,hc,hd,he⟩ := signs_of_pass hp hs ht hu hv hmin hps hst htu huv test
   exact no_local_five checked hp hs ht hu hv hmin hps hst htu huv ha hb hc hd he
 
 end ChebyshevFive

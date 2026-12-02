@@ -23,7 +23,7 @@ lake env bash -c '
   set -euo pipefail
   cd "$1"
   export LEAN_PATH="$1:$LEAN_PATH"
-  for module in OMAStatements/S_mse_2615963 OMAReductions/R_mse_2615963_R3 FieldTrace Completion PairDivisors FiveSmall LocalFive Original; do
+  for module in OMAStatements/S_mse_2615963 OMAReductions/R_mse_2615963_R3 FieldTrace Completion PairDivisors FiveSmall LocalFive Original CommonDivisor; do
     lean -j1 -o "$module.olean" "$module.lean"
   done
   for file in Checked*.lean; do

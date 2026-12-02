@@ -1,5 +1,6 @@
 import Certificate
 import PairDivisors
+import CommonDivisor
 
 #print axioms ChebyshevFive.exclude_smallest
 #print axioms ChebyshevFive.no_five
@@ -10,3 +11,6 @@ import PairDivisors
 #print axioms ChebyshevFive.pair_discriminant
 #print axioms ChebyshevFive.count_mod_three
 #print axioms ChebyshevFive.pair_divisors
+
+#print axioms ChebyshevFive.common_divisor
+#print axioms ChebyshevFive.five_common_divisor

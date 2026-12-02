@@ -16,7 +16,7 @@ private theorem cop {a b : ℕ} (ha : a.Prime) (hb : b.Prime) (h : a<b) :
     IsCoprime (a:ℤ) (b:ℤ) :=
   (ha.coprime_iff_not_dvd.mpr (fun d => h.ne ((Nat.prime_dvd_prime_iff_eq ha hb).mp d))).isCoprime
 
-private theorem signed_exact {p s t u v : ℕ} {a b c d e : ℤ}
+theorem signed_exact {p s t u v : ℕ} {a b c d e : ℤ}
     (hp : p.Prime) (hs : s.Prime) (ht : t.Prime) (hu : u.Prime) (hv : v.Prime) (hmin : 5≤p)
     (hps : p<s) (hst : s<t) (htu : t<u) (huv : u<v)
     (lp : Local p ((s:ℤ)*t*u*v) a) (ls : Local s ((p:ℤ)*t*u*v) b)

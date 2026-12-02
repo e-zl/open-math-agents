@@ -11,6 +11,12 @@ Pedja's conjecture asks whether an integer $n>1$ is prime exactly when the sum o
 | 5, 7 | Lean checks the exclusion directly for the original sum, using the upstream prime-field evaluation. The four larger primes are unrestricted. [Final theorem](Certificate.lean) · [Connection to the sum](Original.lean) · [Upstream field evaluation](https://github.com/lefttosolve2/open-math-agents/blob/ff6b11eecadb06e8269de72c38c67026add8a669/proofs/mse-2615963.R3.H1.lean) |
 | Every prime from 5 through 2,000 | An exact integer search exhausts 301 choices of smallest prime and 462,776,468 signed three-prime prefixes. No tuple satisfies all five local tests. [Python search](verify.py) · [C++ replay](verify_independent.cpp) · [Direct-division checks](crosscheck.py) |
 
+## A divisibility condition without a search cutoff
+
+For a five-prime candidate $n=\prod_{i=1}^5 p_i$ with $p_1\ge5$, every common divisor $G$ of $p_1^2-1,\ldots,p_5^2-1$ must satisfy $G\mid4(n-1)$. For example, suppose all five primes are $1$ or $-1$ modulo 5. If an odd number are $-1$, their product is $-1$ modulo 5 and cannot pass, however large the primes are. [Kernel-checked theorem](CommonDivisor.lean)
+
+More generally, take a list of $k$ factors $x_i$ with signs $e_i\in\{1,-1\}$, put $n=\prod_i x_i$, and suppose the signed cofactor sum $S=\sum_i e_i n/x_i$ equals 1. If $x_i-e_i$ divides $n-1$ and $G$ divides every $x_i^2-1$, then $G$ divides each $(n-1)(x_i+e_i)$. Multiplying by the corresponding cofactor and summing gives $G\mid(n-1)(1+kn)$. Also $n^2\equiv1\pmod G$. Subtracting the two multiples of $G$ gives $G\mid(k-1)(n-1)$. The Lean proof uses products that omit a factor, so it also proves the list identity without division.
+
 ## Finite bounds for the four larger factors
 
 Write $n=pstuv$ with the primes in increasing order. The upstream reduction gives a sign $e_x\in\{-1,1\}$ at each factor $x$. It requires $(x-e_x)\mid(n-1)$, $(x+e_x)\nmid(n-1)$ and $n/x\equiv e_x\pmod{x}$. Thus $S=\sum_x e_x n/x\equiv1\pmod n$. When $p\ge5$, the first reciprocal is at most $1/5$ and the other four are at most $1/6$. This makes $|S|+1<n$, so $S=1$. [Lean derivation](LocalFive.lean)
