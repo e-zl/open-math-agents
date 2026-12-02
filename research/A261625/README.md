@@ -15,6 +15,12 @@ For the general case, keep the modulus coprime to the chosen candidate's linear 
 
 The equivalence concerns infinitely many individual inputs in each admissible class. Whether **every** n > 1 has a witness remains open.
 
+The first-order frequency of a fixed least witness can also be computed. In an admissible class the count up to x is asymptotic to (p−1)x / (φ((p−1)M) log x). The written proof applies the prime number theorem for arithmetic progressions to fixed moduli and removes smaller witnesses with a finite sieve. The Lean files check the local sieve factors. [Derivation and references](LeastWitnessCounts.md)
+
+## A large explicit witness
+
+At **n = 115,516,626,147,317**, the least prime witness is **3,469**. Its linear value is **400,611,659,478,895,357**. The kernel verifies its primality with Lucas's test, using base 2 and the complete factorization of the value minus one. It rules out all smaller candidates by checking a proper divisor of the candidate or of its linear value.
+
 ## Verification
 
 Use Lean 4.33.1, a formal-conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with its Mathlib cache, and an open-math-agents checkout containing the original statement and reduction. The replay prints each result's axiom dependencies.

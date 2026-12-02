@@ -5,7 +5,7 @@ namespace A261625Research
 theorem value_congr {p x y M : ℕ} (h : x ≡ y [MOD M]) : value p x ≡ value p y [MOD M] :=
   (h.mul_left (p-1)).add_right 1
 
-private theorem avoid_before {p a M : ℕ} (hp : p.Prime) (hM : 0 < M)
+private theorem avoid_before {p a M : ℕ} (hM : 0 < M)
     (hc : (value p a).Coprime M) (K : ℕ) (hK : K ≤ p) :
     ∃ L > 0, ∃ b T, M ∣ L ∧ b ≡ a [MOD M] ∧ (value p b).Coprime L ∧
       ∀ n > T, n ≡ b [MOD L] → ∀ r < K, r.Prime → ¬(value r n).Prime := by
@@ -93,7 +93,7 @@ theorem least_in_progression_iff {p a M : ℕ} (hp : p.Prime) (hM : 0 < M) :
     rw [← (value_congr (p:=p) con).gcd_eq]
     exact cop
   · intro hc B
-    obtain ⟨L,hL,b,T,div,ca,g,avoid⟩ := avoid_before hp hM hc p le_rfl
+    obtain ⟨L,hL,b,T,div,ca,g,avoid⟩ := avoid_before hM hc p le_rfl
     obtain ⟨n,hn,con,wit⟩ := fixed_prime_progression hp hL g (B+T)
     exact ⟨n,by omega,(con.of_dvd div).trans ca,wit,fun r hr h =>
       avoid n (by omega) con r hr h.1 h.2.2⟩

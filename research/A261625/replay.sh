@@ -9,7 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/OMAStatements" "$tmp/OMAReductions"
 git -C "$repo" cat-file blob 6349754553627569ac5b8de80e16ab9e5c1cc3ac > "$tmp/OMAStatements/S_oeis_a261625.lean"
 git -C "$repo" cat-file blob aa3b485760f4b17a1dc772b50eb3be2f4351b30b > "$tmp/OMAReductions/R_oeis_a261625_R1.lean"
-cp "$src"/{LinearWitness,LeastInClasses,AuditLinear}.lean "$tmp/"
+cp "$src"/{LinearWitness,LeastInClasses,SieveFactors,ExplicitExample,AuditLinear}.lean "$tmp/"
 cd "$fc"
 export ELAN_TOOLCHAIN
 ELAN_TOOLCHAIN=$(cat lean-toolchain)
@@ -17,7 +17,7 @@ lake env bash -c '
  set -euo pipefail
  cd "$1"
  export LEAN_PATH="$1:$LEAN_PATH"
- for mod in OMAStatements/S_oeis_a261625 OMAReductions/R_oeis_a261625_R1 LinearWitness LeastInClasses AuditLinear; do
+ for mod in OMAStatements/S_oeis_a261625 OMAReductions/R_oeis_a261625_R1 LinearWitness LeastInClasses SieveFactors ExplicitExample AuditLinear; do
    lean -j1 -o "$mod.olean" "$mod.lean"
  done
 ' _ "$tmp"
