@@ -13,7 +13,7 @@ lake env bash -eu -c '
   export LEAN_PATH="$build:${LEAN_PATH:-}"
   parent=OMAReductions/R_OeisA105020_conjecture_R1
   lean -R "$build" -o "$build/$parent.olean" "$build/$parent.lean"
-  for module in GoldRows GoldCount; do
+  for module in GoldRows GoldCount PrimeClassCounts GoldAP; do
     lean -R "$src" -o "$build/$module.olean" "$src/$module.lean"
   done
 ' _ "$src" "$build"

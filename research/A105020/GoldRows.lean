@@ -15,10 +15,10 @@ lemma pair_witness {c p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≤ q)
   rw [entry_factors _ _ ht,show p-1+1=p by omega,show 2*c+1-(p-1)=q by omega]
   exact hp.mul_isAlmostPrime_two hq
 
-lemma many_from_finite {N k : ℕ} {s : Finset ℕ}
+lemma many_from_finite_with_sum {N k : ℕ} {s : Finset ℕ}
     (pr : ∀ p ∈ s, p.Prime ∧ Odd p ∧ p ≤ N)
     (hc : (2*N+1)*2*k < s.card*s.card) :
-    ∃ c ≤ N, k < (witnesses c).card := by
+    ∃ c ≤ N, (∃ p ∈ s, ∃ q ∈ s, p+q=2*c+2) ∧ k < (witnesses c).card := by
   classical
   let f (x : ℕ×ℕ) := (x.1+x.2, decide (x.1≤x.2))
   let target := range (2*N+1) ×ˢ (univ : Finset Bool)
@@ -36,7 +36,15 @@ lemma many_from_finite {N k : ℕ} {s : Finset ℕ}
     exact ⟨(pr _ h₁).1,(pr _ h₂).1,(pr _ h₁).2.1,(pr _ h₂).2.1,
       congrArg Prod.fst he,congrArg Prod.snd he⟩
   let c := z/2-1
-  refine ⟨c,by have := mem_range.mp (mem_product.mp hz).1; dsimp [c]; omega,lt_of_lt_of_le hcard ?_⟩
+  obtain ⟨⟨p,q⟩,hpq⟩ := Finset.card_pos.mp (lt_of_le_of_lt (Nat.zero_le k) hcard)
+  have hf := facts (p,q) hpq
+  obtain ⟨hp,hq⟩ := mem_product.mp (mem_filter.mp hpq).1
+  have hz' : p+q=2*c+2 := by
+    obtain ⟨hp',hq',⟨u,hu⟩,⟨v,hv⟩,hs,_⟩ := hf
+    dsimp at hu hv hs
+    dsimp [c];omega
+  refine ⟨c,by have := mem_range.mp (mem_product.mp hz).1; dsimp [c]; omega,
+    ⟨p,hp,q,hq,hz'⟩,lt_of_lt_of_le hcard ?_⟩
   apply card_le_card_of_injOn (fun (x : ℕ×ℕ) => min x.1 x.2 - 1)
   · intro x hx
     obtain ⟨h₁,h₂,⟨v,hv⟩,⟨u,hu⟩,hs,_⟩ := facts x hx
@@ -53,6 +61,13 @@ lemma many_from_finite {N k : ℕ} {s : Finset ℕ}
     simp only [Prod.mk.injEq]
     dsimp at *
     cases b <;> simp_all only [decide_eq_true_eq,decide_eq_false_iff_not,not_le] <;> omega
+
+lemma many_from_finite {N k : ℕ} {s : Finset ℕ}
+    (pr : ∀ p ∈ s, p.Prime ∧ Odd p ∧ p ≤ N)
+    (hc : (2*N+1)*2*k < s.card*s.card) :
+    ∃ c ≤ N, k < (witnesses c).card := by
+  obtain ⟨c,hc,_,hk⟩ := many_from_finite_with_sum pr hc
+  exact ⟨c,hc,hk⟩
 
 lemma count_at_two_pow (k : ℕ) (hk : 0 < k) :
     2^k ≤ k*(2^k).primeCounting+k+1 := by
